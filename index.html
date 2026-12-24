@@ -56,7 +56,7 @@ ul.q{list-style:none;padding:0;margin:0}ul.q li{border-top:1px solid var(--line)
 <div class="msg" id="s-msg" role="status"></div><button class="main" id="s-save">儲存設定</button>
 <div id="codes"></div><h3 id="subs-h">已送出的問卷</h3><p class="mut sm" id="subs-p">你送出的問卷會標示為「試填」。正式開始前，請先刪除所有試填資料。</p><div id="subs"></div></div></section>
 </main>
-<script src="firebase.js?v=4ccab74c0a"></script>
+<script src="firebase.js?v=9707083f65"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -180,12 +180,12 @@ $('s-save').addEventListener('click',async()=>{const n={start:$('s-start').value
 /* Firebase 版管理者：代碼表、完成狀況、試填資料 */
 let adm=null;
 const when=t=>t?esc(t.toDate().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'short',timeStyle:'short'})):'';
-const drawAdm=()=>{const C=[...adm.codes].sort((a,b)=>a.role<b.role?1:-1),M=adm.managers.map(m=>{const x=adm.done.filter(x=>x.who===m.id).sort((a,b)=>(b.at?.seconds??1e12)-(a.at?.seconds??1e12));return{...m,c:x.length,at:x[0]?.at}}),T=[...adm.tests].sort((a,b)=>(b.at?.seconds??1e12)-(a.at?.seconds??1e12));
+const drawAdm=()=>{const C=adm.codes.filter(c=>c.role!=='manager').sort((a,b)=>a.role<b.role?1:-1),M=adm.managers.map(m=>{const x=adm.done.filter(x=>x.who===m.id).sort((a,b)=>(b.at?.seconds??1e12)-(a.at?.seconds??1e12));return{...m,c:x.length,at:x[0]?.at}}),T=[...adm.tests].sort((a,b)=>(b.at?.seconds??1e12)-(a.at?.seconds??1e12));
  $('codes').innerHTML=!M.length?'<div class="note">儲存設定後，這裡會顯示完成狀況和董事長代碼。</div>':`<h2 style="margin-top:28px">完成狀況</h2><p><b>${M.filter(m=>m.c).length} / ${M.length}</b> 位主管已完成。</p><p class="mut sm">主管不需要代碼，開啟網站連結、選自己的姓名就能填寫。重填時計分只採最後一次，舊的內容仍會保留在資料庫。如果次數不合理，請向本人確認。</p><div class="scroll"><table><tr><th>姓名</th><th>狀況</th><th>最後送出時間</th></tr>${M.map(m=>`<tr><td><b>${esc(m.n)}</b><br><span class="sm mut">${esc(m.d)}</span></td><td class="sm">${m.c>1?`已完成，<b class="neg">共送出 ${m.c} 次</b>`:m.c?'已完成':'未完成'}</td><td class="sm">${when(m.at)}</td></tr>`).join('')}</table></div><h2 style="margin-top:28px">代碼</h2><p class="mut sm">在「數據報告」頁輸入。董事長代碼可以看到全部結果，請只交給董事長。試填代碼可以在正式開始前試填。</p><div class="scroll"><table>${C.map(c=>`<tr><td><b>${c.role==='view'?'董事長':'試填用'}</b></td><td class="num" style="overflow-wrap:anywhere">${esc(c.id)}</td><td class="c"><button data-new="${esc(c.id)}">${armed===c.id?'確定更換':'換代碼'}</button></td></tr>`).join('')}</table></div>`;
  $('subs').innerHTML=T.length?`<table>${T.map(s=>`<tr><td class="sm">${when(s.at)}</td><td class="c"><button data-del="${esc(s.id)}">${armed===s.id?'確定刪除':'刪除'}</button></td></tr>`).join('')}</table>`:'<p class="mut">目前沒有。</p>'};
 $('codes').addEventListener('click',async e=>{const id=e.target.dataset?.new;if(id){if(armed!==id){armed=id;return drawAdm()}armed='';try{await store.renew(adm.codes.find(c=>c.id===id))}catch{$('s-msg').textContent='更換失敗，請再試一次。';drawAdm()}}});
 const openAdmin=async()=>{const b=$('glogin');b.disabled=true;$('gmsg').textContent='';try{cfg={...cfg,...await store.loginAdmin()};$('s-expl').hidden=$('s-exp').hidden=true;$('s-divl').textContent='主管名單（一行一位，格式：事業部,姓名職稱）';$('subs-h').textContent='試填問卷';$('subs-p').textContent='正式開始前，請先刪除所有試填資料。正式填答只有董事長代碼能在網站上看到。';draw();route();
-  let first=true;store.watchAdmin(x=>{adm=x;if(first){first=false;cfg.managers=x.managers;fillCfg()}drawAdm()},()=>{$('s-msg').textContent='讀取失敗，請重新整理頁面。'})}
+  let first=true;store.watchAdmin(x=>{adm=x;if(first){first=false;const old=x.codes.filter(c=>c.role==='manager').map(c=>({d:c.d,n:c.n})).sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n,'zh-Hant')),up=!x.managers.length&&old.length;cfg.managers=up?old:x.managers;fillCfg();if(up)$('s-save').click()}drawAdm()},()=>{$('s-msg').textContent='讀取失敗，請重新整理頁面。'})}
  catch(x){b.disabled=false;$('gmsg').textContent=x.message==='notadmin'?'這個 Google 帳號不是管理者。':/popup-closed|cancelled-popup/.test(x.code)?'你關閉了登入視窗，尚未登入。':/popup-blocked/.test(x.code)?'瀏覽器擋住了登入視窗，請允許這個網站的彈出式視窗。':'目前無法登入，請稍後再試。'}};
 $('glogin').addEventListener('click',openAdmin);
 /* ---------- 啟動 ---------- */
