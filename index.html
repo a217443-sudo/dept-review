@@ -2,39 +2,39 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>間接單位評核</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light;--brand:#145a83;--act:#1685c5;--teal:#328f91;--page:#f3f7fa;--bg:#fff;--ink:#20364a;--mut:#526579;--line:#dce5ec;--mist:#eaf4fa;--g:#1685c5;--gt:#145a83;--r:#b5430c;--rb:#fdf1e7;--rm:#c2560c;--nu:#f3f7fa;--sh:0 1px 2px rgb(32 54 74/.04),0 6px 20px rgb(32 54 74/.06)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--mut:light-dark(#4d5a53,#a9bbb0);--line:light-dark(#cfdad3,#29402f);--mist:light-dark(#eafaf2,#0f2418);--g:#00a862;--gt:light-dark(#00754a,#4fdc9c);--r:light-dark(#c2410c,#ff9466);--rb:light-dark(#fdeee6,#33190d);--rm:#c2410c;--nu:light-dark(#f3f5f4,#16231b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--page);color:var(--mut);font:16px/1.7 'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;overflow-x:clip}
 .band{padding:24px max(5vw,16px)}.in{max-width:1120px;margin:auto}.nar{max-width:760px;margin:auto}
-header{background:var(--brand);color:#fff;padding:10px max(5vw,16px) 0}header strong{display:flex;align-items:center;gap:12px;font-size:18px;padding-bottom:10px}header img{width:44px;height:44px;border-radius:4px;display:block}
-.nar,#results .in{background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:clamp(18px,3.4vw,36px)}#results .band{padding-block:10px}#results .band:first-child{padding-top:24px}#results .band:last-child{padding-bottom:32px}
-h1,h2,h3,b,legend,label{color:var(--ink)}
+header{border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
 header .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between}
-nav{display:flex;gap:4px}nav a{padding:10px 12px;color:#dce5ec;text-decoration:none;border-bottom:3px solid transparent}nav a:hover{color:#fff}nav a[aria-current]{color:#fff;font-weight:700;border-color:#fff}
+header strong{display:flex;align-items:center;gap:12px}header img{width:44px;height:44px;display:block}
+nav{display:flex;gap:4px}nav a{padding:10px 12px;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);font-weight:700;border-color:var(--g)}
 [hidden]{display:none!important}
-h1{font-size:clamp(25px,3.6vw,34px);line-height:1.3;margin:0 0 10px;text-wrap:balance}h2{font-size:24px;line-height:1.3;margin:0 0 10px}h3{font-size:18px;margin:26px 0 8px}p{margin:0 0 12px;max-width:44em}
-.done::before{content:'✓';display:grid;place-items:center;width:64px;height:64px;margin:0 0 18px;border-radius:50%;background:var(--teal);color:#fff;font-size:34px;font-weight:700;line-height:1}.mut{color:var(--mut)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums}
+h1{font-size:clamp(27px,4.6vw,42px);line-height:1.2;margin:0 0 10px;text-wrap:balance}h2{font-size:24px;line-height:1.3;margin:0 0 10px}h3{font-size:18px;margin:26px 0 8px}p{margin:0 0 12px;max-width:44em}
+.green{background:var(--g);color:#07130d}.mut{color:var(--mut)}.sm{font-size:14px}.num{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-variant-numeric:tabular-nums}
 .pos{color:var(--gt)}.neg{color:var(--r)}
-button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border:1px solid var(--line);background:var(--bg);color:var(--brand);border-radius:6px;cursor:pointer}button:hover:enabled{background:var(--mist)}
-button.main{background:var(--act);border-color:var(--act);color:#fff;font-weight:700;font-size:18.7px;padding-inline:24px}button.main:hover:enabled{background:var(--brand);border-color:var(--brand)}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}input:focus,select:focus,textarea:focus{border-color:var(--act)}textarea{min-height:92px;resize:vertical}
+button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink)}textarea{min-height:92px;resize:vertical}
 label{display:block;font-weight:500;margin:14px 0 4px}
-.pick button{color:var(--mut)}#s-msg{color:var(--brand)!important}.msg{min-height:26px;color:var(--r);font-weight:500;margin:10px 0}
-.steps{display:flex;gap:4px;margin:0 0 22px}.steps button{flex:1;min-height:44px;padding:0;border:0;border-top:5px solid var(--line);border-radius:0;font-size:14px;color:var(--mut);background:none}.steps button:hover:enabled{background:none;color:var(--ink)}.steps .ok{border-color:var(--teal)}.steps [aria-current]{color:var(--ink);font-weight:700;border-color:var(--teal)}
+.msg{min-height:26px;color:var(--r);font-weight:500;margin:10px 0}
+.steps{display:flex;gap:4px;margin:0 0 22px}.steps button{flex:1;min-height:44px;padding:0;border:0;border-top:5px solid var(--line);border-radius:0;font-size:14px;color:var(--mut);background:none}.steps .ok{border-color:var(--g)}.steps [aria-current]{color:var(--ink);font-weight:700;border-color:var(--ink)}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.pick b{font-size:17px}.pick button{min-width:104px;padding:8px 10px}
-.pick button[aria-pressed=true]{background:var(--mist);border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act);color:var(--brand);font-weight:700}
+.pick b{font-size:17px}.pick button{min-width:104px;padding:8px 10px;border-color:var(--mut)}
+.pick .b[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#07130d;font-weight:700}.pick .w[aria-pressed=true]{background:var(--r);border-color:var(--r);color:var(--bg);font-weight:700}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:20px}
-.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.chk label{display:flex;gap:8px;align-items:center;margin:0;min-height:44px;font-weight:400}.chk input{width:20px;min-height:20px;accent-color:var(--act)}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.chk label{display:flex;gap:8px;align-items:center;margin:0;min-height:44px;font-weight:400}.chk input{width:20px;min-height:20px;accent-color:var(--g)}
 fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 4px;margin:0}legend{font-weight:700;padding:0 8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .note{background:var(--mist);padding:12px 16px;border-radius:6px;margin:0 0 18px}.warn{background:var(--rb)}
-.bars button{color:var(--mut);display:grid;grid-template-columns:34px 92px minmax(0,1fr) 84px 118px;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;text-align:start;padding:9px 8px;font-weight:400;background:none}.qb .num{color:var(--ink)}
+.bars button{display:grid;grid-template-columns:34px 92px minmax(0,1fr) 84px 118px;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;text-align:start;padding:9px 8px;font-weight:400;background:none}
 .bars button[aria-pressed=true]{background:var(--mist)}.bars .v{font-weight:700;font-size:20px;text-align:end}
 .track{position:relative;height:22px;background:linear-gradient(var(--mut),var(--mut)) center/1px 100% no-repeat}.track i{position:absolute;top:0;bottom:0;background:var(--g)}.track i.n{background:var(--rm)}
-.heat td{color:var(--ink)}.heat table{border-collapse:separate;border-spacing:2px;table-layout:fixed}.heat th,.heat td{border:0;text-align:center;padding:9px 2px;overflow-wrap:anywhere}.heat th:first-child{width:76px;text-align:start;color:var(--ink);font-weight:700}.heat thead th{font-weight:500;line-height:1.3;color:var(--mut)!important}
+.heat table{border-collapse:separate;border-spacing:2px;table-layout:fixed}.heat th,.heat td{border:0;text-align:center;padding:9px 2px;overflow-wrap:anywhere}.heat th:first-child{width:76px;text-align:start;color:var(--ink);font-weight:700}.heat thead th{font-weight:500;line-height:1.3;color:var(--mut)!important}
 .qb{display:grid;grid-template-columns:minmax(0,7.4em) 24px minmax(0,1fr) 24px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.qb .track{height:18px}.qb .num{font-weight:700}.qb .num:first-of-type{text-align:end}
 .pb{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:10px;align-items:center;min-height:44px;cursor:pointer}.pb span:last-child{display:flex;align-items:center;gap:8px}.pb i{height:16px;background:var(--g)}.pb.w i{background:var(--rm)}details{border-top:1px solid var(--line)}details p{margin:0 0 8px}
 .kp{display:flex;flex-wrap:wrap;gap:6px 36px;margin-top:14px}.kp b{font-size:clamp(26px,4vw,38px);line-height:1.2;display:block}
@@ -108,7 +108,7 @@ let fbState='load';
 const LF=l=>`<form id="lf"><label for="code">${l}</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"><div class="msg" id="lmsg" role="alert"></div><button class="main" id="login">登入</button></form>`;
 function draw(top){
  const F=$('form');
- if(state==='done'){F.innerHTML='<div class="done"></div><h1>已收到你的評核</h1><p>謝謝你完成填寫。'+(FB&&!store.test?'如果需要修改，可以重新送出一次，新的內容會取代這一次。':'送出後的內容不能自行修改。')+'</p>'+(store.test?'<button id="again" class="main">再試填一份</button>':FB?'<button id="redo">修改後重新送出</button>':'');return}
+ if(state==='done'){F.innerHTML='<h1>已收到你的評核</h1><p>謝謝你完成填寫。'+(FB&&!store.test?'如果需要修改，可以重新送出一次，新的內容會取代這一次。':'送出後的內容不能自行修改。')+'</p>'+(store.test?'<button id="again" class="main">再試填一份</button>':FB?'<button id="redo">修改後重新送出</button>':'');return}
  if(FB&&!store.test&&fbState){F.innerHTML=`<h1>間接單位評核</h1><p>${fbState==='load'?'正在載入…':fbState==='empty'?'評核尚未開放，請稍後再開啟這個連結。':'目前連不上，請檢查網路後重新整理頁面。'}</p>`;return}
  if(API&&!FB&&!store.role){F.innerHTML='<h1>間接單位評核</h1><p>請輸入你的個人代碼。代碼不分大小寫。</p>'+LF('個人代碼');return}
  const ph=phase();
@@ -159,12 +159,12 @@ function results(){
  const cell=(v,t)=>`<td class="num" title="${esc(t)}：${pc(v)}" style="background:color-mix(in srgb,var(${v<0?'--rm':'--g'}) ${v?Math.round(6+Math.abs(v)*.42):0}%,var(--nu))">${v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(0)}</td>`;
  const heat=(t,c,get)=>`<div class="heat"><h3>${t}</h3><table><thead><tr><th>單位：%</th>${c.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rk.map(x=>`<tr><th scope="row">${DN(x.d)}</th>${c.map((n,i)=>cell(get(x,i),DN(x.d)+'，'+n)).join('')}</tr>`).join('')}</tbody></table></div>`;
  const qm=Math.max(1,...o.q.flatMap(q=>[q.b,q.w]));
- E.innerHTML=`<div class="band"><div class="in"><h1>${tie?'各部門得分相同':`${DN(hi.d)}得分最高，${DN(lo.d)}最低`}</h1><div class="kp"><span><b class="num">${pc(hi.pct)}</b>最高分</span><span><b class="num">${pc(lo.pct)}</b>最低分</span><span><b class="num">${(hi.pct-lo.pct).toFixed(1)}</b>最高與最低相差（百分點）</span><span><b class="num">${dn} / ${ex}</b>位主管完成（${Math.round(dn/ex*100)}%）</span></div></div></div>
+ E.innerHTML=`<div class="band green"><div class="in"><h1>${tie?'各部門得分相同':`${DN(hi.d)}得分最高，${DN(lo.d)}最低`}</h1><div class="kp"><span><b class="num">${pc(hi.pct)}</b>最高分</span><span><b class="num">${pc(lo.pct)}</b>最低分</span><span><b class="num">${(hi.pct-lo.pct).toFixed(1)}</b>最高與最低相差（百分點）</span><span><b class="num">${dn} / ${ex}</b>位主管完成（${Math.round(dn/ex*100)}%）</span></div></div></div>
  <div class="band"><div class="in">${ctl}${note}${L.length<3?'<div class="note">填答人數少於 3 位，成績僅供參考。</div>':''}
- <h2>8 個部門的成績</h2><p class="mut">右邊藍色代表被選為最優較多，左邊橘色代表被選為最差較多。點選部門可以看細節。</p>
+ <h2>8 個部門的成績</h2><p class="mut">右邊綠色代表被選為最優較多，左邊橘色代表被選為最差較多。點選部門可以看細節。</p>
  <div class="bars">${rk.map(x=>`<button id="d${x.d}" data-d="${x.d}" aria-pressed="${x.d===sel}"><span class="num">${x.pct==null?'':x.rank}</span><b>${DN(x.d)}</b><span class="track">${bar(x.pct)}</span><span class="v num ${cl(x.pct)}">${pc(x.pct)}</span><span class="x sm mut">最優 ${x.best}、最差 ${x.worst}</span></button>`).join('')}</div>
- <p class="mut sm" style="margin-top:12px">百分比 =（最優次數 − 最差次數）÷（有往來的主管人數 × 10 題）。這是部門之間的相對成績，0% 代表最優與最差次數相同。</p><div class="cols">${heat('五個面向的成績',DS,(x,i)=>x.dim[i])}${dv?'':heat('各事業部的評分',divs,(x,i)=>dsc[i].pct[x.d])}</div><p class="mut sm" style="margin-top:10px">藍色代表被選為最優較多，橘色代表被選為最差較多，顏色越深差距越大。</p></div></div>
- <div class="band"><div class="in"><h2>${DN(sel)}：${pc(o.pct)}</h2><p>第 ${o.rank} 名，由 ${o.raters} 位主管評核。</p><h3>10 個題目被選中的次數</h3><p class="mut sm">左邊是被選為最差的次數，右邊是被選為最優的次數。</p><div>${Q.map((q,i)=>`<div class="qb"><span>${i+1}. ${q[0]}</span><span class="num">${o.q[i].w}</span><span class="track"><i class="n" style="right:50%;width:${o.q[i].w/qm*50}%"></i><i style="left:50%;width:${o.q[i].b/qm*50}%"></i></span><span class="num">${o.q[i].b}</span></div>`).join('')}</div><div class="cols">
+ <p class="mut sm" style="margin-top:12px">百分比 =（最優次數 − 最差次數）÷（有往來的主管人數 × 10 題）。這是部門之間的相對成績，0% 代表最優與最差次數相同。</p><div class="cols">${heat('五個面向的成績',DS,(x,i)=>x.dim[i])}${dv?'':heat('各事業部的評分',divs,(x,i)=>dsc[i].pct[x.d])}</div><p class="mut sm" style="margin-top:10px">綠色代表被選為最優較多，橘色代表被選為最差較多，顏色越深差距越大。</p></div></div>
+ <div class="band" style="background:var(--mist)"><div class="in"><h2>${DN(sel)}：${pc(o.pct)}</h2><p>第 ${o.rank} 名，由 ${o.raters} 位主管評核。</p><h3>10 個題目被選中的次數</h3><p class="mut sm">左邊是被選為最差的次數，右邊是被選為最優的次數。</p><div>${Q.map((q,i)=>`<div class="qb"><span>${i+1}. ${q[0]}</span><span class="num">${o.q[i].w}</span><span class="track"><i class="n" style="right:50%;width:${o.q[i].w/qm*50}%"></i><i style="left:50%;width:${o.q[i].b/qm*50}%"></i></span><span class="num">${o.q[i].b}</span></div>`).join('')}</div><div class="cols">
  <div><h3>主管認為幫助最大的事例</h3>${cm('help')}</div><div><h3>主管希望改善的地方</h3>${cm('improve')}</div></div></div></div>
  <div class="band"><div class="in"><h2>人員提名</h2><p class="mut">8 個部門合計。最差名單只作為查證線索，請先確認事實再處理。點選姓名可以看原因。</p><div class="cols">${nt('best','表現最好')}${nt('worst','表現最差')}</div><h3>其他建議</h3>${list(L.filter(s=>s.other),s=>`<li>${esc(s.other)} <span class="sm mut">${esc(s.division)}</span></li>`)}</div></div>`;
  E._tsv=[['名次','部門','百分比','總分','最優次數','最差次數','評核主管數',...DIM,...Q.flatMap((q,i)=>[`${i+1}.${q[0]} 最優`,`${i+1}.${q[0]} 最差`])],...rk.map(x=>[x.pct==null?'':x.rank,DN(x.d),x.pct==null?'':x.pct.toFixed(1)+'%',x.total,x.best,x.worst,x.raters,...x.dim.map(v=>v==null?'':v.toFixed(1)+'%'),...x.q.flatMap(q=>[q.b,q.w])])].map(r=>r.join('\t')).join('\n')}
