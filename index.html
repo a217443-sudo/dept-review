@@ -68,7 +68,7 @@ input,select,textarea{background:#fff;border-color:#8f8f8f}.steps button{backgro
 <div class="msg" id="s-msg" role="status"></div><button class="main" id="s-save">儲存設定</button>
 <div id="codes"></div><h3 id="subs-h">已送出的問卷</h3><p class="mut sm" id="subs-p">你送出的問卷會標示為「試填」。正式開始前，請先刪除所有試填資料。</p><div id="subs"></div></div></section>
 </main>
-<script src="firebase.js?v=49e8f5a5de"></script>
+<script src="firebase.js?v=76fff44d30"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -101,22 +101,28 @@ const ranked=r=>{const s=[...r].sort((a,b)=>(b.pct??-999)-(a.pct??-999)||b.best-
 const pc=v=>v==null?'無資料':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%',cl=v=>v>0?'pos':v<0?'neg':'';
 window.__score=score;
 /* ---------- 填寫頁 ---------- */
-const person=()=>({d:'',n:'',r:''}),blank=()=>({name:'',division:'',excluded:[],answers:Q.map(()=>({b:[],w:[]})),help:{d:'',t:''},improve:{d:'',t:''},best:[0,0].map(person),worst:[0,0].map(person),other:''});
+const person=()=>({d:'',n:'',r:''}),note=()=>({d:'',t:''}),blank=()=>({name:'',division:'',excluded:[],answers:Q.map(()=>({b:[],w:[]})),...(FIVE?{help:[0,0].map(note),improve:[0,0].map(note)}:{help:note(),improve:note(),best:[0,0].map(person),worst:[0,0].map(person)}),other:''});
 let cfg={start:'2027-01-04',end:'2027-01-08',expected:11,managers:[]},st=blank(),step=0,state='edit',msg='';
-const LAST=Q.length+2,BASE='eval-draft-v2'+(FIVE?'-5':'');let KEY=BASE;
+const LAST=Q.length+2,BASE='eval-draft-v2'+(FIVE?'-5b':'');let KEY=BASE;
 const keep=()=>{try{state==='edit'?localStorage.setItem(KEY,JSON.stringify({st,step})):localStorage.removeItem(KEY)}catch{}};
 const day=s=>{const [y,m,d]=s.split('-');return `${y} 年 ${+m} 月 ${+d} 日`};
 const phase=()=>{const n=Date.now();return n<Date.parse(cfg.start+'T00:00:00+08:00')?'before':n>Date.parse(cfg.end+'T23:59:59+08:00')?'after':'open'};
-const empty=p=>p.d===''&&!p.n.trim()&&!p.r.trim();
+const empty=p=>p.d===''&&!p.n.trim()&&!p.r.trim(),blankNote=p=>p.d===''&&!p.t.trim();
 const err=i=>{
  if(i===0){if(!store.me&&cfg.managers.length&&!cfg.managers.some(m=>m.n===st.name&&m.d===st.division))return'請從名單選擇你的姓名。';if(!st.name.trim())return'請填寫姓名。';if(!st.division.trim())return'請填寫所屬事業部。';if(D.length-st.excluded.length<4)return'至少要保留 4 個有往來的部門。'}
  else if(i<OPEN){const a=st.answers[i-1];if(a.b.length<2||a.w.length<2)return`第 ${i} 題還沒選滿：`+[a.b.length<2&&`最符合還差 ${2-a.b.length} 個`,a.w.length<2&&`最不符合還差 ${2-a.w.length} 個`].filter(Boolean).join('，')+'。'}
+ else if(i===OPEN&&FIVE){
+  for(let j=0;j<2;j++)if(st.help[j].d===''||!st.help[j].t.trim())return`請選擇第 ${j+1} 個優異部門，並寫出具體原因。`;
+  if(st.help[0].d===st.help[1].d)return'兩個優異部門不能是同一個部門。';
+  const w=st.improve.filter(p=>!blankNote(p));if(w.some(p=>p.d===''||!p.t.trim()))return'需求或建議改善事項還缺部門或內容，請補上，或把那一欄全部清空。';
+  if(w.length===2&&w[0].d===w[1].d)return'需求或建議改善的兩個部門不能相同，同一個部門的內容請寫在一起。'}
  else if(i===OPEN){if(st.help.d===''||!st.help.t.trim())return'請填寫幫助最大的部門與事例。';if(st.improve.d===''||!st.improve.t.trim())return'請填寫最需要改善的部門、事例與建議。';
   for(const [k,l] of [['best','表現最好'],['worst','表現最差']])for(let j=0;j<2;j++){const p=st[k][j];if(j&&empty(p))continue;if(p.d===''||!p.n.trim()||!p.r.trim())return`請填完「${l}」第 ${j+1} 位的部門、姓名與原因${j?'，或把這一位全部清空':''}。`;}
   const ids=[...st.best,...st.worst].filter(p=>!empty(p)).map(p=>p.d+'|'+p.n.replace(/\s/g,''));if(new Set(ids).size<ids.length)return'同一個人只能被提名一次，請檢查是否重複。'}
  return''};
 const opt=v=>`<option value="">請選擇部門</option>`+D.map((n,i)=>`<option value="${i}"${String(v)===String(i)?' selected':''}>${n}</option>`).join('');
 const area=(id,v,l)=>`<label for="${id}">${l}</label><textarea id="${id}" data-f="${id}" maxlength="1000">${esc(v)}</textarea>`;
+const notes=(k,t,l,must)=>`<h3>${t}</h3>`+st[k].map((p,j)=>`<fieldset><legend>第 ${j+1} 個部門${must?'（必填）':'（選填）'}</legend><label for="${k}-${j}-d">部門</label><select id="${k}-${j}-d" data-f="${k}-${j}-d">${opt(p.d)}</select>${area(`${k}-${j}-t`,p.t,l)}</fieldset>`).join('');
 const people=(k,t)=>`<h3>${t}</h3>`+st[k].map((p,j)=>`<fieldset><legend>第 ${j+1} 位${j?'（選填）':'（必填）'}</legend><div class="two"><div><label for="${k}-${j}-d">部門</label><select id="${k}-${j}-d" data-f="${k}-${j}-d">${opt(p.d)}</select></div><div><label for="${k}-${j}-n">姓名</label><input id="${k}-${j}-n" data-f="${k}-${j}-n" maxlength="40" autocomplete="off" value="${esc(p.n)}"></div></div>${area(`${k}-${j}-r`,p.r,'原因（發生的事情、大約時間、對工作的影響）')}</fieldset>`).join('');
 let fbState='load';
 const LF=l=>`<form id="lf"><label for="code">${l}</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"><div class="msg" id="lmsg" role="alert"></div><button class="main" id="login">登入</button></form>`;
@@ -133,6 +139,7 @@ function draw(top){
  ${store.me?`<p style="font-size:20px"><b>${esc(store.me.n)}</b>（${esc(store.me.d)}）</p>`:cfg.managers.length?`<label for="who">姓名（事業部）</label><select id="who"><option value="">請選擇你的姓名</option>${cfg.managers.map((m,i)=>`<option value="${i}"${m.n===st.name&&m.d===st.division?' selected':''}>${esc(m.n)}（${esc(m.d)}）</option>`).join('')}</select>`:`<label for="name">姓名</label><input id="name" data-f="name" maxlength="40" autocomplete="name" value="${esc(st.name)}"><label for="division">所屬事業部</label><input id="division" data-f="division" maxlength="60" value="${esc(st.division)}">`}
  <h3>有沒有完全沒往來的部門？</h3><p class="mut">有的話請勾選，這些部門不會出現在題目中。至少要保留 4 個部門。</p><div class="chk">${D.map((n,i)=>`<label><input type="checkbox" id="x${i}" data-x="${i}"${st.excluded.includes(i)?' checked':''}>${n}</label>`).join('')}</div>`;
  else if(step<OPEN){const a=st.answers[step-1],q=Q[step-1];h+=`<p class="mut">第 ${step} 題，共 ${Q.length} 題 · ${DIM[(step-1)/PER|0]}</p><h1>${q[0]}</h1><p style="font-size:18px">${q[1]}</p><p>請選出<b>最符合</b>的 2 個部門（已選 ${a.b.length}／2），以及<b>最不符合</b>的 2 個部門（已選 ${a.w.length}／2）。</p>`+D.map((n,i)=>st.excluded.includes(i)?'':`<div class="pick"><b>${n}</b><button class="b" id="b${i}" data-p="b${i}" aria-pressed="${a.b.includes(i)}" aria-label="${n}最符合">最符合</button><button class="w" id="w${i}" data-p="w${i}" aria-pressed="${a.w.includes(i)}" aria-label="${n}最不符合">最不符合</button></div>`).join('')}
+ else if(step===OPEN&&FIVE)h+=`<h1>開放式問題</h1><p>請以部門為對象填寫，不需要寫個人姓名。標示「選填」的可以不填。</p>${notes('help','表現優異的 2 個部門','具體原因（做了什麼事、對工作有什麼幫助）',true)}${notes('improve','對 2 個部門的需求或建議改善事項（選填）','需求或建議改善事項')}<h3>其他建議（選填）</h3>${area('other',st.other,'想補充的內容')}`;
  else if(step===OPEN)h+=`<h1>開放式問題</h1><p>標示「選填」的可以不填，其他都要填寫。請盡量寫具體事例。</p><h3>這段期間對你幫助最大的部門</h3><label for="help-d">部門</label><select id="help-d" data-f="help-d">${opt(st.help.d)}</select>${area('help-t',st.help.t,'具體事例')}<h3>最需要改善的部門</h3><label for="improve-d">部門</label><select id="improve-d" data-f="improve-d">${opt(st.improve.d)}</select>${area('improve-t',st.improve.t,'具體事例與改善建議')}${people('best','8 個部門中，表現最好的 1 到 2 個人（至少填 1 位）')}${people('worst','8 個部門中，表現最差的 1 到 2 個人（至少填 1 位）')}<h3>其他建議（選填）</h3>${area('other',st.other,'想補充的內容')}`;
  else{const bad=[...Array(LAST).keys()].filter(i=>err(i));h+=`<h1>檢查並送出</h1>${st.name?`<p style="font-size:18px">填寫人：<b>${esc(st.name)}</b>（${esc(st.division)}）</p>`:''}${bad.length?`<div class="note warn"><b>還有 ${bad.length} 個部分沒完成</b><br>${bad.map(i=>esc(err(i))).join('<br>')}</div>`:`<div class="note">全部完成了。${FB?'重複送出時，以最後一次的內容為準。':'送出後不能自行修改。'}</div>`}<div class="scroll"><table><tr><th>題目</th><th>最符合</th><th>最不符合</th></tr>${Q.map((q,i)=>`<tr><td>${i+1}. ${q[0]}</td><td class="pos">${st.answers[i].b.map(x=>D[x]).join('、')||'未選'}</td><td class="neg">${st.answers[i].w.map(x=>D[x]).join('、')||'未選'}</td></tr>`).join('')}</table></div>`}
  h+=`<div class="msg" id="msg" role="alert">${esc(msg)}</div><div class="row"><button data-go="${step-1}"${step?'':' disabled'}>上一步</button>${step<LAST?'<button class="main" id="next">下一步</button>':`<button class="main" id="send"${[...Array(LAST).keys()].some(i=>err(i))?' disabled':''}>送出評核</button>`}</div>`;
@@ -146,11 +153,11 @@ $('form').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.id==='again'){st=blank();if(store.me){st.name=store.me.n;st.division=store.me.d}step=0;state='edit';return draw(true)}
  if(b.dataset.p){const k=b.dataset.p[0],i=+b.dataset.p.slice(1),a=st.answers[step-1],o=k==='b'?'w':'b';msg='';if(a[k].includes(i))a[k]=a[k].filter(x=>x!==i);else if(a[k].length>=2)msg=`「${k==='b'?'最符合':'最不符合'}」已選滿 2 個，請先取消一個。`;else{a[k].push(i);a[o]=a[o].filter(x=>x!==i)}keep();draw();$(b.id)?.focus({preventScroll:true});return}
  if(b.id==='next'){msg=err(step);if(msg){$('msg').textContent=msg;return}return go(step+1)}
- if(b.id==='send'){b.disabled=true;b.textContent='送出中…';try{await store.submit({v:1,name:st.name.trim(),division:st.division.trim(),excluded:st.excluded,answers:st.answers,help:{d:+st.help.d,t:st.help.t.trim()},improve:{d:+st.improve.d,t:st.improve.t.trim()},best:st.best.filter(p=>!empty(p)).map(p=>({d:+p.d,n:p.n.trim(),r:p.r.trim()})),worst:st.worst.filter(p=>!empty(p)).map(p=>({d:+p.d,n:p.n.trim(),r:p.r.trim()})),other:st.other.trim(),at:new Date().toISOString()});state='done';keep();draw(true)}catch(x){msg=WHY[x.message]||(store.db?'沒有送出成功，內容仍保留在這裡。請稍後再試一次。':'目前無法連線儲存，內容仍保留在這裡。請登入後重新開啟頁面。');draw()}}});
+ if(b.id==='send'){b.disabled=true;b.textContent='送出中…';try{await store.submit({v:1,name:st.name.trim(),division:st.division.trim(),excluded:st.excluded,answers:st.answers,...(FIVE?Object.fromEntries(['help','improve'].map(k=>[k,st[k].filter(p=>!blankNote(p)).map(p=>({d:+p.d,t:p.t.trim()}))])):{help:{d:+st.help.d,t:st.help.t.trim()},improve:{d:+st.improve.d,t:st.improve.t.trim()},best:st.best.filter(p=>!empty(p)).map(p=>({d:+p.d,n:p.n.trim(),r:p.r.trim()})),worst:st.worst.filter(p=>!empty(p)).map(p=>({d:+p.d,n:p.n.trim(),r:p.r.trim()}))}),other:st.other.trim(),at:new Date().toISOString()});state='done';keep();draw(true)}catch(x){msg=WHY[x.message]||(store.db?'沒有送出成功，內容仍保留在這裡。請稍後再試一次。':'目前無法連線儲存，內容仍保留在這裡。請登入後重新開啟頁面。');draw()}}});
 /* ---------- 結果頁 ---------- */
 let subs=null,mode='',picked=false,sel=null,dv='',loadErr='';
 const demo=(()=>{let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,pw=[.9,.15,.62,.35,.5,.05,.75,.45],dn=['甲事業部','乙事業部','丙事業部','丁事業部'],T=['跨單位的急件當天就有人接手，沒有影響出貨。','流程改版前先來說明，現場準備時間充足。'],U=['同一份文件來回補件三次，建議先提供完整清單。','需求提出後一週才回覆，建議設定回覆期限。'];
- return Array.from({length:11},(_,i)=>{const ord=()=>pw.map((p,d)=>[p+(R()-.5)*1.1,d]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),o=ord(),l=ord(),pp=(a,k)=>[0,1].map(j=>({d:a[j],n:'示範人員 '+(a[j]*2+(j&1)+1),r:k}));return{id:'d'+i,name:'示範主管 '+(i+1),division:dn[i%4],excluded:[],answers:Q.map(()=>{const r=ord();return{b:r.slice(0,2),w:r.slice(-2)}}),help:{d:o[0],t:T[i%2]},improve:{d:l[7],t:U[i%2]},best:pp(o,T[i%2]),worst:pp([...l].reverse(),U[i%2]),other:i%5?'':'希望每季都能有一次簡短回饋。'}})})();
+ return Array.from({length:11},(_,i)=>{const ord=()=>pw.map((p,d)=>[p+(R()-.5)*1.1,d]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),o=ord(),l=ord(),pp=(a,k)=>[0,1].map(j=>({d:a[j],n:'示範人員 '+(a[j]*2+(j&1)+1),r:k}));return{id:'d'+i,name:'示範主管 '+(i+1),division:dn[i%4],excluded:[],answers:Q.map(()=>{const r=ord();return{b:r.slice(0,2),w:r.slice(-2)}}),...(FIVE?{help:[0,1].map(j=>({d:o[j],t:T[(i+j)%2]})),improve:i%4?[0,1].map(j=>({d:l[7-j],t:U[(i+j)%2]})):[]}:{help:{d:o[0],t:T[i%2]},improve:{d:l[7],t:U[i%2]},best:pp(o,T[i%2]),worst:pp([...l].reverse(),U[i%2])}),other:i%5?'':'希望每季都能有一次簡短回饋。'}})})();
 window.__demo=demo;
 const DS=['服務回應','專業解決','流程制度','溝通協作','現場支援'];
 const DN=d=>mode==='demo'?'部門 '+'ABCDEFGH'[d]:D[d];
@@ -168,7 +175,7 @@ function results(){
  const list=(a,f)=>a.length?`<ul class="q">${a.map(f).join('')}</ul>`:'<p class="mut">目前沒有內容。</p>';
  const noms=k=>{const m={};L.forEach(s=>s[k].forEach(p=>{const id=p.d+'|'+p.n.replace(/\s/g,'');(m[id]??={d:p.d,n:p.n,r:[]}).r.push([p.r,s.division])}));return Object.values(m).sort((a,b)=>b.r.length-a.r.length)};
  const nt=(k,t)=>{const a=noms(k),m=a[0]?.r.length||1;return`<div><h3>${t}（被提名次數）</h3>${a.length?a.map(p=>`<details><summary class="pb ${k[0]}"><span><b>${esc(p.n)}</b> <span class="mut sm">${DN(p.d)}</span></span><span><i style="width:${p.r.length/m*70}%"></i><b class="num">${p.r.length}</b></span></summary>${p.r.map(r=>`<p class="sm">${esc(r[0])} <span class="mut">${esc(r[1])}</span></p>`).join('')}</details>`).join(''):'<p class="mut">目前沒有內容。</p>'}</div>`};
- const cm=k=>list(L.filter(s=>s[k].d===sel),s=>`<li>${esc(s[k].t)} <span class="sm mut">${esc(s.division)}</span></li>`);
+ const cm=k=>list(L.flatMap(s=>[s[k]].flat().filter(p=>p.d===sel).map(p=>({t:p.t,v:s.division}))),x=>`<li>${esc(x.t)} <span class="sm mut">${esc(x.v)}</span></li>`);
  const tie=hi.pct===lo.pct,dn=all.filter(s=>!s.test).length,ex=mode==='demo'?11:cfg.expected;
  const dsc=divs.map(v=>({name:v,pct:Object.fromEntries(score(all.filter(s=>s.division===v)).map(x=>[x.d,x.pct]))}));
  const cell=(v,t)=>`<td class="num" title="${esc(t)}：${pc(v)}" style="background:color-mix(in srgb,var(${v<0?'--rm':'--g'}) ${v?Math.round(6+Math.abs(v)*.42):0}%,var(--nu))">${v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(0)}</td>`;
@@ -180,8 +187,8 @@ function results(){
  <div class="bars">${rk.map(x=>`<button id="d${x.d}" data-d="${x.d}" aria-pressed="${x.d===sel}"><span class="num">${x.pct==null?'':x.rank}</span><b>${DN(x.d)}</b><span class="track">${bar(x.pct)}</span><span class="v num ${cl(x.pct)}">${pc(x.pct)}</span><span class="x sm mut">最優 ${x.best}、最差 ${x.worst}</span></button>`).join('')}</div>
  <p class="mut sm" style="margin-top:12px">百分比 =（最優次數 − 最差次數）÷（有往來的主管人數 × ${Q.length} 題）。這是部門之間的相對成績，0% 代表最優與最差次數相同。</p><div class="cols">${heat('五個面向的成績',DS,(x,i)=>x.dim[i])}${dv?'':heat('各事業部的評分',divs,(x,i)=>dsc[i].pct[x.d])}</div><p class="mut sm" style="margin-top:10px">藍色代表被選為最優較多，橘色代表被選為最差較多，顏色越深差距越大。</p></div></div>
  <div class="band" style="background:var(--mist)"><div class="in"><h2>${DN(sel)}：${pc(o.pct)}</h2><p>第 ${o.rank} 名，由 ${o.raters} 位主管評核。</p><h3>${Q.length} 個題目被選中的次數</h3><p class="mut sm">左邊是被選為最差的次數，右邊是被選為最優的次數。</p><div>${Q.map((q,i)=>`<div class="qb"><span>${i+1}. ${q[0]}</span><span class="num">${o.q[i].w}</span><span class="track"><i class="n" style="right:50%;width:${o.q[i].w/qm*50}%"></i><i style="left:50%;width:${o.q[i].b/qm*50}%"></i></span><span class="num">${o.q[i].b}</span></div>`).join('')}</div><div class="cols">
- <div><h3>主管認為幫助最大的事例</h3>${cm('help')}</div><div><h3>主管希望改善的地方</h3>${cm('improve')}</div></div></div></div>
- <div class="band"><div class="in"><h2>人員提名</h2><p class="mut">8 個部門合計。最差名單只作為查證線索，請先確認事實再處理。點選姓名可以看原因。</p><div class="cols">${nt('best','表現最好')}${nt('worst','表現最差')}</div><h3>其他建議</h3>${list(L.filter(s=>s.other),s=>`<li>${esc(s.other)} <span class="sm mut">${esc(s.division)}</span></li>`)}</div></div>`;
+ <div><h3>${FIVE?'被選為優異部門的具體原因':'主管認為幫助最大的事例'}</h3>${cm('help')}</div><div><h3>${FIVE?'主管的需求與建議改善事項':'主管希望改善的地方'}</h3>${cm('improve')}</div></div></div></div>
+ <div class="band"><div class="in">${FIVE?'<h2>其他建議</h2>':`<h2>人員提名</h2><p class="mut">8 個部門合計。最差名單只作為查證線索，請先確認事實再處理。點選姓名可以看原因。</p><div class="cols">${nt('best','表現最好')}${nt('worst','表現最差')}</div><h3>其他建議</h3>`}${list(L.filter(s=>s.other),s=>`<li>${esc(s.other)} <span class="sm mut">${esc(s.division)}</span></li>`)}</div></div>`;
  E._tsv=[['名次','部門','百分比','總分','最優次數','最差次數','評核主管數',...DIM,...Q.flatMap((q,i)=>[`${i+1}.${q[0]} 最優`,`${i+1}.${q[0]} 最差`])],...rk.map(x=>[x.pct==null?'':x.rank,DN(x.d),x.pct==null?'':x.pct.toFixed(1)+'%',x.total,x.best,x.worst,x.raters,...x.dim.map(v=>v==null?'':v.toFixed(1)+'%'),...x.q.flatMap(q=>[q.b,q.w])])].map(r=>r.join('\t')).join('\n')}
 $('results').addEventListener('change',e=>{const id=e.target.id;if(id==='r-mode'){mode=e.target.value;picked=true;dv='';sel=null}else if(id==='r-div'){dv=e.target.value}else return;results();$(id)?.focus()});
 $('results').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){sel=+b.dataset.d;const y=scrollY;results();scrollTo(0,y);$(b.id)?.focus({preventScroll:true})}if(b.id==='copy'){try{await navigator.clipboard.writeText($('results')._tsv);$('copied').textContent='已複製，可以直接貼到 Excel。'}catch{$('copied').textContent='瀏覽器不允許複製。'}}});
